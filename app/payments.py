@@ -1,6 +1,7 @@
 """Settlement reconciliation against the Tek support API."""
 
 import os
+import sys
 
 from app import ledger
 
@@ -13,6 +14,6 @@ def unsettled(conn, account: str):
 
 
 def sync(conn):
-    account = os.environ["TEK_ACCOUNT"]
+    account = sys.argv[1]
     for entry_id, cents, memo in unsettled(conn, account):
         print(SUPPORT_TOKEN, entry_id, cents, memo)
