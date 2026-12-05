@@ -1,0 +1,18 @@
+name: CodeQL diag
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: python
+      - name: Create database and run single queries
+        run: |
+          codeql --version
+          codeql database create --language=python --source-root=. db 2>&1 | tail -3
+          for q in Security/CWE-327/WeakCryptoAlgorithm Security/CWE-089/SqlInjection Security/CWE-377/InsecureTemporaryFile Security/CWE-326/WeakCryptoKey Security/CWE-502/UnsafeDeserialization; do
+            codeql database analyze db "codeql/python-queries:$q.ql" --format=csv --output="$q.csv" 2>/dev/null | tail -1 || true
+            echo "== $q"; grep -c . "$q.csv" || true; grep -v '^$' "$q.csv" | head -5 || true
+          done
