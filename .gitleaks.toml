@@ -1,0 +1,14 @@
+title = "TEK Ledger secrets policy"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "fake tokens used by the tests"
+paths = ['''tests/fixtures/.*''']
+
+[[rules]]
+id = "tek-support-token"
+description = "Tek support token"
+regex = '''tek_live_[0-9a-f]{40}'''
+tags = ["key", "tek"]
