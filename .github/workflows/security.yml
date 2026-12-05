@@ -27,12 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: pip install semgrep==1.136.0 setuptools
       - name: Run the Tek rules
-        run: semgrep scan --config .semgrep.yml --sarif --output semgrep.sarif
+        run: docker run --rm -v "$PWD:/src" semgrep/semgrep:1.136.0 semgrep scan --config .semgrep.yml --sarif --output semgrep.sarif
       - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
