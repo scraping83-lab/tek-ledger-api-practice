@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install semgrep==1.136.0
+      - run: pip install semgrep==1.136.0 setuptools
       - name: Run the Tek rules
         run: semgrep scan --config .semgrep.yml --sarif --output semgrep.sarif
       - uses: github/codeql-action/upload-sarif@v4
