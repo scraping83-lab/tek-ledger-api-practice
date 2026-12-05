@@ -11,9 +11,10 @@ jobs:
       - name: Create database and run single queries
         run: |
           CODEQL=$(ls -d /opt/hostedtoolcache/CodeQL/*/x64/codeql/codeql | head -1)
-          "$CODEQL" --version
-          "$CODEQL" database create --language=python --source-root=. db 2>&1 | tail -3
-          for q in Security/CWE-327/WeakCryptoAlgorithm Security/CWE-089/SqlInjection Security/CWE-377/InsecureTemporaryFile Security/CWE-326/WeakCryptoKey Security/CWE-502/UnsafeDeserialization; do
-            "$CODEQL" database analyze db "codeql/python-queries:$q.ql" --format=csv --output="$q.csv" 2>/dev/null | tail -1 || true
-            echo "== $q"; grep -c . "$q.csv" || true; grep -v '^$' "$q.csv" | head -5 || true
+          "$CODEQL" database create --language=python --source-root=. db 2>&1 | tail -2
+          for q in CWE-327/WeakCryptoAlgorithm CWE-089/SqlInjection CWE-377/InsecureTemporaryFile CWE-326/WeakCryptoKey CWE-502/UnsafeDeserialization CWE-022/PathInjection CWE-078/CommandInjection; do
+            out="/tmp/$(basename $q).csv"
+            "$CODEQL" database analyze db "codeql/python-queries:Security/$q.ql" --format=csv --output="$out" 2>&1 | grep -iE "error|warning|query|evaluat" | head -3
+            echo "== $q"; wc -l < "$out" 2>/dev/null; grep -v '^$' "$out" 2>/dev/null | cut -c1-160 | head -4
           done
+          ls app
