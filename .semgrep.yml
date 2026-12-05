@@ -1,0 +1,19 @@
+rules:
+  - id: tek-weak-settlement-checksum
+    pattern: hashlib.md5(...)
+    message: Settlement checksums must use SHA-256, not MD5.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      category: security
+      cwe: "CWE-328: Use of Weak Hash"
+  - id: tek-sql-string-format
+    pattern-either:
+      - pattern: $CONN.execute(f"...", ...)
+      - pattern: $CURSOR.execute("..." + $X, ...)
+    message: SQL built from a string; use a parameterized query.
+    severity: WARNING
+    languages: [python]
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
